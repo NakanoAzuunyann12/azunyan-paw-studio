@@ -1,0 +1,22 @@
+# Sistem operasi
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Node (proyek ini tanpa dependency, tapi jaga-jaga)
+node_modules/
+npm-debug.log*
+
+# Lingkungan & rahasia
+.env
+.env.*
+
+# Hasil build / ekspor lokal
+dist/
+*.wav
+*.mp3
+rekaman/

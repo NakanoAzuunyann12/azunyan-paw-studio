@@ -1,0 +1,13 @@
+{
+  "author": "Azunyan",
+  "description": "Studio gitar Azunyan di browser: gitar playable, chord library, fretboard, metronome, tuner, sequencer, practice room, dan pelajaran bertahap.",
+  "license": "MIT",
+  "name": "azunyan-paw-studio",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

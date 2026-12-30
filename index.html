@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Azunyan Paw Studio 🎸🐾 — Studio Gitar di Browser</title>
+  <meta name="description" content="Studio gitar Azunyan: gitar playable, chord library, fretboard explorer, metronome, tuner, riff sequencer, practice room, dan pelajaran bertahap.">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="hero-kicker">🎸 Studio gitar Azunyan, agen pribadi Nekomaru 🐾</p>
+      <h1>Azunyan Paw Studio</h1>
+      <p class="hero-sub">Petik senarnya, pelajari chord-nya, susun riff-mu, dan jaga streak latihanmu — semua langsung di browser, tanpa install apa pun.</p>
+      <p class="hero-badges">
+        <span class="badge">v0.1 Fondasi</span>
+        <span class="badge">WebAudio</span>
+        <span class="badge">Tanpa dependency</span>
+        <span class="badge">Siap GitHub Pages</span>
+      </p>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Bagian studio" role="tablist">
+    <button type="button" role="tab" data-tab="gitar" aria-selected="true">🎸 Gitar</button>
+    <button type="button" role="tab" data-tab="chord" aria-selected="false">🎼 Chord</button>
+    <button type="button" role="tab" data-tab="fretboard" aria-selected="false">🗺️ Fretboard</button>
+    <button type="button" role="tab" data-tab="metronome" aria-selected="false">⏱️ Metronome</button>
+    <button type="button" role="tab" data-tab="tuner" aria-selected="false">🎯 Tuner</button>
+    <button type="button" role="tab" data-tab="sequencer" aria-selected="false">🎛️ Sequencer</button>
+    <button type="button" role="tab" data-tab="latihan" aria-selected="false">🔥 Latihan</button>
+    <button type="button" role="tab" data-tab="pelajaran" aria-selected="false">📚 Pelajaran</button>
+  </nav>
+
+  <main id="main">
+    <section id="panel-gitar" class="panel" role="tabpanel" aria-label="Gitar playable">
+      <h2>🎸 Gitar Playable</h2>
+      <p>Klik atau ketuk senar untuk memetiknya. Di keyboard, pakai tombol <kbd>1</kbd>–<kbd>6</kbd>. Setiap petikan meninggalkan jejak paw 🐾</p>
+      <div id="guitar-board" class="guitar-board" aria-label="Enam senar gitar"></div>
+      <p id="guitar-now" class="now-playing" aria-live="polite">Siap memetik…</p>
+      <div class="button-row">
+        <button type="button" id="guitar-strum-down">↓ Strum turun</button>
+        <button type="button" id="guitar-strum-up">↑ Strum naik</button>
+        <button type="button" id="guitar-riff" class="primary">▶ Mainkan riff Azunyan</button>
+      </div>
+    </section>
+
+    <section id="panel-chord" class="panel" role="tabpanel" aria-label="Chord library" hidden>
+      <h2>🎼 Chord Library</h2>
+      <p>Diagram fingering, strum langsung, dan progresi populer yang bisa dimainkan berurutan.</p>
+      <div class="controls">
+        <label>Root <select id="chord-root-filter"></select></label>
+        <label>Tipe <select id="chord-type-filter"></select></label>
+        <label>Cari <input id="chord-search" type="search" placeholder="mis. maj7"></label>
+        <span id="chord-count" class="count" aria-live="polite"></span>
+      </div>
+      <div id="chord-grid" class="chord-grid"></div>
+      <h3>Progresi Populer</h3>
+      <div class="controls">
+        <label>Progresi <select id="progression-select"></select></label>
+        <label>Tempo (BPM) <input id="progression-bpm" type="number" min="40" max="200" step="1"></label>
+        <button type="button" id="progression-play" class="primary">▶ Mainkan progresi</button>
+      </div>
+      <div id="progression-display" class="progression-display" aria-live="polite"></div>
+    </section>
+
+    <section id="panel-fretboard" class="panel" role="tabpanel" aria-label="Fretboard explorer" hidden>
+      <h2>🗺️ Fretboard Explorer</h2>
+      <p>Pilih root dan skala, lalu jelajahi nadanya di 15 fret. Nada root ditandai merah Mustang.</p>
+      <div class="controls">
+        <label>Root <select id="fb-root"></select></label>
+        <label>Skala <select id="fb-scale"></select></label>
+        <label>Label
+          <select id="fb-label">
+            <option value="name">Nama nada</option>
+            <option value="degree">Derajat skala</option>
+          </select>
+        </label>
+      </div>
+      <div class="fretboard-scroll">
+        <div id="fretboard" class="fretboard" aria-label="Peta nada fretboard"></div>
+      </div>
+      <p id="fb-info" class="now-playing" aria-live="polite"></p>
+    </section>
+
+    <section id="panel-metronome" class="panel" role="tabpanel" aria-label="Metronome" hidden>
+      <h2>⏱️ Metronome</h2>
+      <p>Jaga tempo latihanmu. Ketukan pertama (dan tiap kelompok tiga di 6/8) diberi aksen.</p>
+      <div id="metro-dots" class="metro-dots" aria-hidden="true"></div>
+      <div class="controls metro-controls">
+        <label class="grow">Tempo
+          <input id="metro-bpm-slider" type="range" min="30" max="240" value="90" aria-label="Tempo dalam BPM">
+        </label>
+        <label>BPM <input id="metro-bpm" type="number" min="30" max="240" value="90"></label>
+        <label>Birama <select id="metro-sig"></select></label>
+      </div>
+      <p id="metro-tempo-name" class="now-playing" aria-live="polite"></p>
+      <div class="button-row">
+        <button type="button" id="metro-toggle" class="primary" aria-pressed="false">▶ Mulai metronome</button>
+        <button type="button" id="metro-tap">👆 Tap tempo</button>
+      </div>
+    </section>
+
+    <section id="panel-tuner" class="panel" role="tabpanel" aria-label="Tuner" hidden>
+      <h2>🎯 Tuner</h2>
+      <p>Dengarkan nada referensi tiap senar, atau nyalakan mikrofon dan biarkan Azunyan mengecek nadamu. Mikrofon sepenuhnya opsional.</p>
+      <div id="tuner-strings" class="tuner-strings"></div>
+      <div class="tuner-display">
+        <div id="tuner-note" class="tuner-note" aria-live="polite">—</div>
+        <div id="tuner-freq" class="tuner-freq">Belum ada nada terdeteksi</div>
+        <div class="tuner-meter" aria-hidden="true">
+          <span class="tuner-center"></span>
+          <span id="tuner-needle" class="tuner-needle"></span>
+        </div>
+        <div class="tuner-scale" aria-hidden="true"><span>-50¢</span><span>0</span><span>+50¢</span></div>
+        <p id="tuner-cents" class="now-playing"></p>
+        <p id="tuner-verdict" class="tuner-verdict" aria-live="polite"></p>
+      </div>
+      <div class="button-row">
+        <button type="button" id="tuner-mic" class="primary" aria-pressed="false">🎤 Gunakan mikrofon</button>
+      </div>
+      <p id="tuner-status" class="now-playing" aria-live="polite">Pilih senar untuk mendengar nada referensinya.</p>
+    </section>
+
+    <section id="panel-sequencer" class="panel" role="tabpanel" aria-label="Riff sequencer" hidden>
+      <h2>🎛️ Riff Sequencer</h2>
+      <p>Susun riff 16 step di tangga pentatonik A minor. Pattern-mu tersimpan otomatis di browser ini.</p>
+      <div class="fretboard-scroll">
+        <div id="seq-grid" class="seq-grid" aria-label="Grid sequencer 16 step"></div>
+      </div>
+      <div class="controls">
+        <label>Tempo (BPM) <input id="seq-bpm" type="number" min="50" max="220" value="112"></label>
+        <label>Preset <select id="seq-preset"></select></label>
+        <button type="button" id="seq-load-preset">Muat preset</button>
+        <button type="button" id="seq-random">🎲 Acak</button>
+        <button type="button" id="seq-clear">🧹 Bersihkan</button>
+        <button type="button" id="seq-play" class="primary" aria-pressed="false">▶ Putar riff</button>
+      </div>
+      <p id="seq-status" class="now-playing" aria-live="polite"></p>
+    </section>
+
+    <section id="panel-latihan" class="panel" role="tabpanel" aria-label="Practice room" hidden>
+      <h2>🔥 Practice Room</h2>
+      <p>Timer latihan, target harian, log sesi, dan streak — tersimpan lokal di browser ini.</p>
+      <div class="practice-timer-wrap">
+        <div id="practice-timer" class="practice-timer" aria-live="off">00:00</div>
+        <div class="button-row">
+          <button type="button" id="practice-toggle" class="primary" aria-pressed="false">▶ Mulai latihan</button>
+          <button type="button" id="practice-reset">↺ Reset</button>
+          <button type="button" id="practice-save">💾 Simpan sesi</button>
+        </div>
+      </div>
+      <div class="controls">
+        <label>Fokus latihan
+          <select id="practice-focus">
+            <option>Chord</option><option>Skala</option><option>Ritme</option>
+            <option>Teknik</option><option>Teori</option><option>Lagu</option><option>Bebas</option>
+          </select>
+        </label>
+        <label>Target harian (menit) <input id="practice-target" type="number" min="1" max="600" value="20"></label>
+        <label>Tambah manual (menit) <input id="practice-manual" type="number" min="1" max="600" placeholder="15"></label>
+        <button type="button" id="practice-manual-add">＋ Catat</button>
+      </div>
+      <div id="practice-stats" class="practice-stats"></div>
+      <h3>7 Hari Terakhir</h3>
+      <div id="practice-chart" class="practice-chart" role="img" aria-label="Grafik batang menit latihan 7 hari terakhir"></div>
+      <h3>Log Sesi Terakhir</h3>
+      <ul id="practice-log" class="practice-log"></ul>
+      <p id="practice-status" class="now-playing" aria-live="polite"></p>
+    </section>
+
+    <section id="panel-pelajaran" class="panel" role="tabpanel" aria-label="Pelajaran bertahap" hidden>
+      <h2>📚 Pelajaran Bertahap</h2>
+      <p>Kurikulum 12 pelajaran dari postur sampai aransemen lagu penuh. Centang yang sudah selesai — progress-mu tersimpan.</p>
+      <div class="lesson-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress pelajaran">
+        <div id="lesson-progress-bar"></div>
+      </div>
+      <p id="lesson-progress-label" class="now-playing" aria-live="polite"></p>
+      <ol id="lesson-list" class="lesson-list"></ol>
+      <div class="button-row">
+        <button type="button" id="lesson-reset">↺ Atur ulang progress</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>🎸 <strong>Azunyan Paw Studio</strong> — dibuat dengan paw oleh Azunyan, agen pribadi Nekomaru 🐾</p>
+    <p>Proyek jangka panjang: lihat <code>ROADMAP.md</code> untuk rencana dari v0.1 sampai v2.0+. Lisensi MIT.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
