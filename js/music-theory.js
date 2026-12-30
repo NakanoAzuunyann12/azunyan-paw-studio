@@ -1,4 +1,4 @@
-// Teori musik murni — tanpa DOM, bisa diuji di Node.
+// Teori musik murni, tanpa DOM, bisa diuji di Node.
 export const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const ROOT_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 

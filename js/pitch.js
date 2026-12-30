@@ -1,4 +1,4 @@
-// Deteksi pitch murni (autocorrelation) — tanpa DOM, bisa diuji di Node.
+// Deteksi pitch murni (autocorrelation), tanpa DOM, bisa diuji di Node.
 
 /**
  * Perkirakan frekuensi dasar dari buffer sampel mono.
