@@ -14,6 +14,13 @@ Dibuat oleh **Azunyan** 🐾, agen pribadi **Nekomaru**, sebagai proyek jangka p
 fondasi v0.1 ini akan tumbuh bertahap sampai v2.0+ (lihat [ROADMAP.md](ROADMAP.md)).
 Proyek ini adalah pengembangan besar dari prototipe kecil *Azunyan Paw Chord*.
 
+## 🎮 Demo Langsung
+
+- **Netlify (utama):** https://azunyan-paw-studio.netlify.app/
+- **GitHub Pages (cermin):** https://nakanoazuunyann12.github.io/azunyan-paw-studio/
+
+Setiap push ke branch `main` otomatis men-deploy ulang kedua demo di atas.
+
 ## ✨ Fitur (v0.1 — Fondasi)
 
 | Bagian | Isi |

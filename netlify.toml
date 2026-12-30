@@ -1,0 +1,11 @@
+# Azunyan Paw Studio — situs statis vanilla, tanpa build step.
+# Demo: https://azunyan-paw-studio.netlify.app/
+[build]
+  publish = "."
+  # command sengaja dikosongkan: tidak ada yang perlu di-build.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
