@@ -108,7 +108,10 @@ export function initSequencer(root) {
   }
 
   function render(activeStep = -1) {
-    grid.innerHTML = ROW_NOTES.map((midi, row) => `
+    // Nomor step di atas, yang kelipatan empat ditebalkan biar grup beat kebaca.
+    const head = `<div class="seq-row seq-head" aria-hidden="true"><span></span>${pattern[0].map((_, step) =>
+      `<span class="seq-step-num${step % 4 === 0 ? ' beat' : ''}${step === activeStep ? ' now' : ''}">${step + 1}</span>`).join('')}</div>`;
+    grid.innerHTML = head + ROW_NOTES.map((midi, row) => `
       <div class="seq-row">
         <span class="seq-label">${noteName(midi).replace(/\d+$/, '')}</span>
         ${pattern[row].map((on, step) => `
