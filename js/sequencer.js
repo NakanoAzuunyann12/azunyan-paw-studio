@@ -92,7 +92,7 @@ export function initSequencer(root) {
     if (saved?.pattern) {
       pattern = deserializePattern(saved.pattern);
       if (saved.bpm) bpmInput.value = saved.bpm;
-      status.textContent = 'Pattern tersimpanmu dimuat kembali 🐾';
+      status.textContent = 'Pattern tersimpan dimuat kembali';
     }
   } catch { /* localStorage tidak tersedia — abaikan */ }
   if (!pattern.some((row) => row.some(Boolean))) {
@@ -157,7 +157,7 @@ export function initSequencer(root) {
     currentStep = -1;
     nextTime = audio.now + 0.06;
     timer = setInterval(scheduler, 25);
-    playBtn.textContent = '⏹ Berhenti';
+    playBtn.textContent = 'Berhenti';
     playBtn.setAttribute('aria-pressed', 'true');
   }
   function stop() {
@@ -165,7 +165,7 @@ export function initSequencer(root) {
     clearInterval(timer);
     timer = null;
     currentStep = -1;
-    playBtn.textContent = '▶ Putar riff';
+    playBtn.textContent = 'Putar riff';
     playBtn.setAttribute('aria-pressed', 'false');
     render();
   }
@@ -183,7 +183,7 @@ export function initSequencer(root) {
     pattern = randomPattern();
     save();
     render(currentStep);
-    status.textContent = 'Pattern acak baru dibuat 🎲 Tekan putar!';
+    status.textContent = 'Pattern acak baru dibuat. Tekan putar';
   });
   root.querySelector('#seq-clear').addEventListener('click', () => {
     pattern = createEmptyPattern();

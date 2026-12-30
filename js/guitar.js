@@ -56,11 +56,11 @@ export function initGuitar(root) {
 
   root.querySelector('#guitar-strum-down').addEventListener('click', () => {
     audio.strum(TUNING.map((s) => midiToFreq(s.midi)), { direction: 'down' });
-    nowPlaying.textContent = 'Strum turun — semua senar terbuka 🎸';
+    nowPlaying.textContent = 'Strum turun, semua senar terbuka';
   });
   root.querySelector('#guitar-strum-up').addEventListener('click', () => {
     audio.strum(TUNING.map((s) => midiToFreq(s.midi)), { direction: 'up' });
-    nowPlaying.textContent = 'Strum naik — semua senar terbuka 🎸';
+    nowPlaying.textContent = 'Strum naik, semua senar terbuka';
   });
 
   let riffTimers = [];
@@ -69,18 +69,18 @@ export function initGuitar(root) {
     if (riffTimers.length) {
       riffTimers.forEach(clearTimeout);
       riffTimers = [];
-      riffBtn.textContent = '▶ Mainkan riff Azunyan';
+      riffBtn.textContent = 'Mainkan riff Azunyan';
       return;
     }
-    riffBtn.textContent = '⏹ Berhenti';
-    nowPlaying.textContent = 'Riff Azunyan — pentatonik E minor 🐾';
+    riffBtn.textContent = 'Berhenti';
+    nowPlaying.textContent = 'Riff Azunyan, pentatonik E minor';
     RIFF.forEach((midi, i) => {
       riffTimers.push(setTimeout(() => {
         audio.pluck(midiToFreq(midi), { velocity: 0.9 });
         spawnPaw(board, board.clientWidth * (0.15 + 0.7 * (i / RIFF.length)), 30 + (i % 6) * 34);
         if (i === RIFF.length - 1) {
           riffTimers = [];
-          riffBtn.textContent = '▶ Mainkan riff Azunyan';
+          riffBtn.textContent = 'Mainkan riff Azunyan';
         }
       }, i * 230));
     });

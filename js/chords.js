@@ -63,7 +63,7 @@ export function initChords(root) {
           <button type="button" data-strum="down" aria-label="Strum turun ${chord.name}">↓ Strum</button>
           <button type="button" data-strum="up" aria-label="Strum naik ${chord.name}">↑</button>
         </div>
-      </article>`).join('') || '<p class="empty">Tidak ada chord yang cocok. Coba filter lain ya 🐾</p>';
+      </article>`).join('') || '<p class="empty">Tidak ada chord yang cocok. Coba filter lain</p>';
   }
   [rootSelect, typeSelect].forEach((el) => el.addEventListener('change', render));
   search.addEventListener('input', render);
@@ -95,7 +95,7 @@ export function initChords(root) {
   function stopProgression() {
     timers.forEach(clearTimeout);
     timers = [];
-    progBtn.textContent = '▶ Mainkan progresi';
+    progBtn.textContent = 'Mainkan progresi';
     renderProgression();
   }
   progSelect.addEventListener('change', () => {
@@ -108,7 +108,7 @@ export function initChords(root) {
     const prog = currentProgression();
     const bpm = Math.min(200, Math.max(40, Number(progBpm.value) || prog.bpm));
     const barMs = (60 / bpm) * 2 * 1000; // 2 ketukan per chord
-    progBtn.textContent = '⏹ Berhenti';
+    progBtn.textContent = 'Berhenti';
     const total = prog.chords.length * 2; // dua putaran
     for (let i = 0; i < total; i++) {
       const name = prog.chords[i % prog.chords.length];

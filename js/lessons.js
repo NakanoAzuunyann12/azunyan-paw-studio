@@ -12,7 +12,7 @@ export const LESSONS = [
   { id: 'teori', level: 'Menengah', title: 'Teori: nada, interval, triad', minutes: 30, focus: 'Teori', desc: 'Kenapa chord mayor terdengar ceria dan minor terdengar sendu.' },
   { id: 'improvisasi', level: 'Lanjutan', title: 'Improvisasi di atas progresi', minutes: 35, focus: 'Skala', desc: 'Frasa tanya-jawab, bending, vibrato, dan ruang bernapas antar nada.' },
   { id: 'ear', level: 'Lanjutan', title: 'Ear training: dengar & tebak', minutes: 20, focus: 'Telinga', desc: 'Mengenali interval dan progresi chord hanya dari pendengaran.' },
-  { id: 'lagu', level: 'Lanjutan', title: 'Proyek: aransemen lagu penuh', minutes: 45, focus: 'Proyek', desc: 'Susun intro, verse, chorus, dan outro versimu sendiri. Rekam dan rayakan! 🎉' },
+  { id: 'lagu', level: 'Lanjutan', title: 'Proyek: aransemen lagu penuh', minutes: 45, focus: 'Proyek', desc: 'Susun intro, verse, chorus, dan outro versimu sendiri. Rekam hasilnya' },
 ];
 
 const STORAGE_KEY = 'azunyan-paw-studio:lessons';
@@ -50,7 +50,7 @@ export function initLessons(root) {
               <span class="lesson-badge">${lesson.level}</span>
             </span>
             <span class="lesson-desc">${lesson.desc}</span>
-            <span class="lesson-meta">⏱ ±${lesson.minutes} menit · Fokus: ${lesson.focus}</span>
+            <span class="lesson-meta">±${lesson.minutes} menit · Fokus: ${lesson.focus}</span>
           </span>
         </label>
       </li>`).join('');

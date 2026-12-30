@@ -4,7 +4,7 @@ import { autoCorrelate } from './pitch.js';
 import { audio } from './audio.js';
 
 export function tuningVerdict(cents) {
-  if (Math.abs(cents) <= 5) return { label: 'Pas! 🎯', state: 'in-tune' };
+  if (Math.abs(cents) <= 5) return { label: 'Pas', state: 'in-tune' };
   if (cents < -25) return { label: 'Terlalu rendah — kencangkan sedikit', state: 'flat' };
   if (cents < 0) return { label: 'Sedikit rendah', state: 'flat' };
   if (cents > 25) return { label: 'Terlalu tinggi — kendurkan sedikit', state: 'sharp' };
@@ -32,7 +32,7 @@ export function initTuner(root) {
     const midi = Number(btn.dataset.midi);
     audio.tone(midiToFreq(midi));
     audio.pluck(midiToFreq(midi), { velocity: 0.5 });
-    status.textContent = `Nada referensi ${noteName(midi)} sedang bunyi. Samakan senarmu ya 🐾`;
+    status.textContent = `Nada referensi ${noteName(midi)} sedang bunyi. Samakan senarmu`;
   });
 
   let stream = null;
@@ -64,7 +64,7 @@ export function initTuner(root) {
 
   async function startMic() {
     if (!navigator.mediaDevices?.getUserMedia) {
-      status.textContent = 'Browser ini tidak mendukung akses mikrofon. Pakai nada referensi di atas saja ya 🎸';
+      status.textContent = 'Browser ini tidak mendukung akses mikrofon. Pakai nada referensi di atas saja';
       return;
     }
     try {
@@ -72,7 +72,7 @@ export function initTuner(root) {
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch {
-      status.textContent = 'Izin mikrofon ditolak — tidak apa-apa! Kamu tetap bisa menyetem pakai nada referensi senar di atas 🐾';
+      status.textContent = 'Izin mikrofon ditolak — tidak apa-apa. Kamu tetap bisa menyetem pakai nada referensi senar di atas';
       return;
     }
     const ctx = audio.ensure();
@@ -80,9 +80,9 @@ export function initTuner(root) {
     analyser = ctx.createAnalyser();
     analyser.fftSize = 4096;
     source.connect(analyser);
-    micBtn.textContent = '⏹ Matikan mikrofon';
+    micBtn.textContent = 'Matikan mikrofon';
     micBtn.setAttribute('aria-pressed', 'true');
-    status.textContent = 'Mikrofon aktif. Petik satu senar, biar kucek nadanya… 🎤';
+    status.textContent = 'Mikrofon aktif. Petik satu senar, biar kucek nadanya';
     listen();
   }
 
@@ -92,7 +92,7 @@ export function initTuner(root) {
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
     analyser = null;
-    micBtn.textContent = '🎤 Gunakan mikrofon';
+    micBtn.textContent = 'Gunakan mikrofon';
     micBtn.setAttribute('aria-pressed', 'false');
     status.textContent = 'Mikrofon mati. Nada referensi tetap bisa dipakai kapan pun.';
   }

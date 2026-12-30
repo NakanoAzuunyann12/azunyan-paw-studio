@@ -48,7 +48,7 @@ export function initMetronome(root) {
     if (value < 108) return 'Andante — berjalan';
     if (value < 132) return 'Moderato — sedang';
     if (value < 168) return 'Allegro — ceria';
-    return 'Presto — ngebut!';
+    return 'Presto, sangat cepat';
   }
   function syncTempo(value) {
     const v = clampBpm(value);
@@ -85,14 +85,14 @@ export function initMetronome(root) {
     visualQueue.length = 0;
     nextBeatTime = audio.now + 0.06;
     timer = setInterval(scheduler, 25);
-    toggleBtn.textContent = '⏹ Berhenti';
+    toggleBtn.textContent = 'Berhenti';
     toggleBtn.setAttribute('aria-pressed', 'true');
   }
   function stop() {
     playing = false;
     clearInterval(timer);
     timer = null;
-    toggleBtn.textContent = '▶ Mulai metronome';
+    toggleBtn.textContent = 'Mulai metronome';
     toggleBtn.setAttribute('aria-pressed', 'false');
     renderDots();
   }
@@ -112,7 +112,7 @@ export function initMetronome(root) {
       const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
       syncTempo(60000 / avg);
     }
-    tapBtn.textContent = `👆 Tap (${taps.length})`;
+    tapBtn.textContent = `Tap (${taps.length})`;
   });
 
   syncTempo(90);

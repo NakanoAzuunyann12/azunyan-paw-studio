@@ -90,14 +90,14 @@ export function initPractice(root) {
     const pct = Math.min(100, Math.round((todayMin / Math.max(1, state.target)) * 100));
     statsBox.innerHTML = `
       <div class="stat"><strong>${todayMin}</strong><span>menit hari ini</span></div>
-      <div class="stat"><strong>🔥 ${streak}</strong><span>hari streak</span></div>
+      <div class="stat"><strong>${streak}</strong><span>hari streak</span></div>
       <div class="stat"><strong>${totalMinutes(state.sessions)}</strong><span>total menit</span></div>
       <div class="stat"><strong>${state.sessions.length}</strong><span>sesi tercatat</span></div>
       <div class="target-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"
         aria-label="Progress target harian">
         <div style="width:${pct}%"></div>
       </div>
-      <p class="target-label">Target hari ini: ${todayMin}/${state.target} menit (${pct}%)${pct >= 100 ? ' — tercapai! 🎉' : ''}</p>`;
+      <p class="target-label">Target hari ini: ${todayMin}/${state.target} menit (${pct}%)${pct >= 100 ? ', tercapai' : ''}</p>`;
 
     const days = lastNDays(state.sessions, 7, today);
     const max = Math.max(10, ...days.map((d) => d.minutes));
@@ -117,7 +117,7 @@ export function initPractice(root) {
       <li>
         <span>${s.date} · ${s.minutes} menit · ${s.focus}</span>
         <button type="button" data-delete="${s.id}" aria-label="Hapus sesi ${s.date} ${s.focus}">Hapus</button>
-      </li>`).join('') : '<li class="empty">Belum ada sesi. Latihan pertamamu menunggu 🐾</li>';
+      </li>`).join('') : '<li class="empty">Belum ada sesi tercatat</li>';
   }
 
   function addSession(minutes, focus) {
@@ -128,14 +128,14 @@ export function initPractice(root) {
     state.sessions.push({ id: Date.now(), date: dateKey(), minutes: Math.round(minutes), focus });
     persist();
     renderStats();
-    status.textContent = `Sesi ${Math.round(minutes)} menit (${focus}) tercatat. Kerja bagus, Nekomaru! 🎸`;
+    status.textContent = `Sesi ${Math.round(minutes)} menit (${focus}) tercatat`;
   }
 
   toggleBtn.addEventListener('click', () => {
     if (timer) {
       clearInterval(timer);
       timer = null;
-      toggleBtn.textContent = '▶ Lanjut';
+      toggleBtn.textContent = 'Lanjut';
       toggleBtn.setAttribute('aria-pressed', 'false');
     } else {
       startedAt = Date.now() - elapsedSec * 1000;
@@ -143,7 +143,7 @@ export function initPractice(root) {
         elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
         renderTimer();
       }, 250);
-      toggleBtn.textContent = '⏸ Jeda';
+      toggleBtn.textContent = 'Jeda';
       toggleBtn.setAttribute('aria-pressed', 'true');
     }
   });
@@ -152,12 +152,12 @@ export function initPractice(root) {
     timer = null;
     elapsedSec = 0;
     renderTimer();
-    toggleBtn.textContent = '▶ Mulai latihan';
+    toggleBtn.textContent = 'Mulai latihan';
   });
   saveBtn.addEventListener('click', () => {
     const minutes = Math.max(1, Math.round(elapsedSec / 60));
     if (elapsedSec < 20) {
-      status.textContent = 'Latih dulu minimal sebentar, baru simpan sesinya ya 🐾';
+      status.textContent = 'Latih dulu sebentar, baru simpan sesinya';
       return;
     }
     addSession(minutes, focusSelect.value);
