@@ -252,6 +252,63 @@ export class AudioEngine {
     osc.stop(t + duration); harmonic.stop(t + duration);
   }
 
+  // Drum sequencer disintesis WebAudio tanpa file: kick dari osilator yang
+  // turun nadanya, snare dan hat dari noise terfilter. Lewat rantai preset
+  // dan master, jadi ikut preset, volume, dan mute.
+  drum(kind, when = 0) {
+    if (!['kick', 'snare', 'hat'].includes(kind)) return;
+    const ctx = this.ensure();
+    const start = Math.max(when, ctx.currentTime);
+    const out = this.fxInput || this.master;
+    const envelope = (peak, duration) => {
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(peak, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+      gain.connect(out);
+      return gain;
+    };
+    const noise = (duration) => {
+      const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      return source;
+    };
+    if (kind === 'kick') {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, start);
+      osc.frequency.exponentialRampToValueAtTime(45, start + 0.12);
+      osc.connect(envelope(0.9, 0.25));
+      osc.start(start);
+      osc.stop(start + 0.25);
+      return;
+    }
+    if (kind === 'snare') {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1800;
+      filter.Q.value = 0.8;
+      const burst = noise(0.18);
+      burst.connect(filter).connect(envelope(0.5, 0.18));
+      burst.start(start);
+      const body = ctx.createOscillator();
+      body.type = 'triangle';
+      body.frequency.value = 190;
+      body.connect(envelope(0.25, 0.08));
+      body.start(start);
+      body.stop(start + 0.08);
+      return;
+    }
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 7000;
+    const burst = noise(0.05);
+    burst.connect(filter).connect(envelope(0.25, 0.05));
+    burst.start(start);
+  }
+
   /** Klik metronome; aksen lebih tinggi dan keras. */
   click({ accent = false, when = 0 } = {}) {
     const ctx = this.ensure();
