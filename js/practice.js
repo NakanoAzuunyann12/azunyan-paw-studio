@@ -1,5 +1,6 @@
 // Practice room: timer, target harian, log sesi, streak, grafik 7 hari.
 // Fungsi statistik murni diekspor untuk pengujian Node.
+import { exportData, importData } from './data-transfer.js';
 
 export function dateKey(date = new Date()) {
   const y = date.getFullYear();
@@ -101,6 +102,8 @@ export function initPractice(root) {
   const statsBox = root.querySelector('#practice-stats');
   const chartBox = root.querySelector('#practice-chart');
   const logBox = root.querySelector('#practice-log');
+  const exportBtn = root.querySelector('#practice-export');
+  const importInput = root.querySelector('#practice-import');
   const status = root.querySelector('#practice-status');
 
   let state = loadState();
@@ -219,6 +222,36 @@ export function initPractice(root) {
     renderStats();
   });
 
-  renderTimer();
-  renderStats();
+    exportBtn?.addEventListener('click', () => {
+      let lessonsDone = [];
+      try { lessonsDone = JSON.parse(localStorage.getItem('azunyan-paw-studio:lessons') ?? '[]'); } catch { lessonsDone = []; }
+      const blob = new Blob([exportData({ practice: state, lessonsDone })], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'azunyan-paw-studio-' + dateKey() + '.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      status.textContent = 'Data latihan diekspor sebagai JSON.';
+    });
+
+    importInput?.addEventListener('change', async () => {
+      const file = importInput.files?.[0];
+      if (!file) return;
+      const result = importData(await file.text());
+      importInput.value = '';
+      if (!result.ok) {
+        status.textContent = result.error;
+        return;
+      }
+      state = result.practice;
+      targetInput.value = String(state.target);
+      persist();
+      try { localStorage.setItem('azunyan-paw-studio:lessons', JSON.stringify(result.lessonsDone)); } catch { /* abaikan */ }
+      renderStats();
+      status.textContent = 'Data berhasil diimpor. Muat ulang halaman untuk melihat progress pelajaran.';
+    });
+
+    renderTimer();
+    renderStats();
 }
