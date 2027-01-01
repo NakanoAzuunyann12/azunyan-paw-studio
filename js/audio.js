@@ -1,10 +1,46 @@
 // Mesin audio WebAudio: sintesis senar Karplus-Strong, strum, klik, nada referensi.
 
+import { masterGain, normalizeVolume } from './volume.js';
+
+const VOLUME_KEY = 'azunyan-paw-studio:volume';
+
+function loadVolume() {
+  try {
+    return normalizeVolume(JSON.parse(localStorage.getItem(VOLUME_KEY)));
+  } catch {
+    return normalizeVolume(null);
+  }
+}
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
     this.master = null;
     this.bufferCache = new Map();
+    this.volumeState = loadVolume();
+  }
+
+  get volume() {
+    return this.volumeState.volume;
+  }
+
+  get muted() {
+    return this.volumeState.muted;
+  }
+
+  /** Atur volume master dan mute, simpan, lalu terapkan gain-nya halus. */
+  setVolume(volume, muted) {
+    this.volumeState = normalizeVolume({ volume, muted });
+    try {
+      localStorage.setItem(VOLUME_KEY, JSON.stringify(this.volumeState));
+    } catch {
+      // Penyimpanan tidak tersedia; volume tetap berlaku sesi ini.
+    }
+    if (this.master) {
+      // Ramp pendek supaya perubahan gain tidak bunyi klik.
+      this.master.gain.setTargetAtTime(masterGain(this.volumeState), this.ctx.currentTime, 0.03);
+    }
+    return this.volumeState;
   }
 
   ensure() {
@@ -16,7 +52,7 @@ export class AudioEngine {
       compressor.threshold.value = -18;
       compressor.ratio.value = 6;
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.85;
+      this.master.gain.value = masterGain(this.volumeState);
       this.master.connect(compressor).connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();

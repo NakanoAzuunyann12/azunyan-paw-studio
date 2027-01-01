@@ -69,6 +69,13 @@ body {
   margin: 0; font-size: 15px; font-weight: 500;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
+.volume-control {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 14px; font-size: 13px; color: var(--muted);
+}
+.volume-control input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.volume-control output { font-variant-numeric: tabular-nums; min-width: 36px; text-align: right; }
+.volume-control button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
 
 .tabs {
   position: sticky; top: 0; z-index: 20;
