@@ -1,5 +1,6 @@
 // Mesin audio WebAudio: sintesis senar Karplus-Strong, strum, klik, nada referensi.
 
+import { strumPlan } from './humanize.js';
 import { masterGain, normalizeVolume } from './volume.js';
 
 const VOLUME_KEY = 'azunyan-paw-studio:volume';
@@ -110,12 +111,13 @@ export class AudioEngine {
     return source;
   }
 
-  /** Strum sekumpulan frekuensi dari rendah ke tinggi (atau sebaliknya). */
+  /** Strum sekumpulan frekuensi, timing dan velocity per senar sedikit hidup. */
   strum(freqs, { direction = 'down', spreadMs = 42, velocity = 0.8 } = {}) {
     const start = this.now;
     const ordered = direction === 'down' ? freqs : [...freqs].reverse();
+    const plan = strumPlan(ordered.length, { spreadMs, velocity });
     ordered.forEach((freq, i) => {
-      this.pluck(freq, { when: start + (i * spreadMs) / 1000, velocity });
+      this.pluck(freq, { when: start + plan[i].atMs / 1000, velocity: plan[i].velocity });
     });
   }
 
