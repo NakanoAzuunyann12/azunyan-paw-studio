@@ -7,6 +7,7 @@ import { initTuner } from './tuner.js';
 import { initSequencer } from './sequencer.js';
 import { initPractice } from './practice.js';
 import { initLessons } from './lessons.js';
+import { initEarTraining } from './ear-training.js';
 import { audio } from './audio.js';
 import { PRESETS } from './presets.js';
 
@@ -85,6 +86,7 @@ initTuner(panels.get('tuner'));
 initSequencer(panels.get('sequencer'));
 initPractice(panels.get('latihan'));
 initLessons(panels.get('pelajaran'));
+initEarTraining(panels.get('telinga'), audio);
 
 const initial = location.hash.replace('#', '');
 activate(panels.has(initial) ? initial : 'gitar');
