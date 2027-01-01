@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   STEPS, ROW_NOTES, PRESETS, createEmptyPattern, toggleStep, patternFromStrings,
   randomPattern, serializePattern, deserializePattern,
+  SLOT_IDS, MAX_CHAIN_BARS, normalizeChain, chainSlotAt,
 } from '../js/sequencer.js';
 import {
   dateKey, addDays, minutesOn, totalMinutes, computeStreak, lastNDays,
@@ -27,6 +28,22 @@ test('preset valid dan serialisasi bolak-balik', () => {
   }
   assert.deepEqual(deserializePattern(''), createEmptyPattern());
   assert.deepEqual(deserializePattern(null), createEmptyPattern());
+});
+
+test('rantai lagu dinormalisasi ke slot A-D maks 16 bar', () => {
+  assert.deepEqual(SLOT_IDS, ['A', 'B', 'C', 'D']);
+  assert.equal(normalizeChain(' a a b a x e 123 '), 'AABA');
+  assert.equal(normalizeChain('abcdabcdabcdabcdabcd'), 'ABCDABCDABCDABCD');
+  assert.equal(normalizeChain('abcdabcdabcdabcdabcd').length, MAX_CHAIN_BARS);
+  assert.equal(normalizeChain(''), '');
+  assert.equal(normalizeChain(null), '');
+});
+
+test('slot rantai berpindah tiap bar dan berputar', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((bar) => chainSlotAt('AABA', bar)), ['A', 'A', 'B', 'A', 'A', 'A']);
+  assert.equal(chainSlotAt('AB', -1), 'B');
+  assert.equal(chainSlotAt('', 3), 'A');
+  assert.equal(chainSlotAt(null, 0), 'A');
 });
 
 test('random pattern dengan rng deterministik', () => {
