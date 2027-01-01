@@ -1,9 +1,11 @@
 // Mesin audio WebAudio: sintesis senar Karplus-Strong, strum, klik, nada referensi.
 
 import { strumPlan } from './humanize.js';
+import { normalizePreset, presetById } from './presets.js';
 import { masterGain, normalizeVolume } from './volume.js';
 
 const VOLUME_KEY = 'azunyan-paw-studio:volume';
+const PRESET_KEY = 'azunyan-paw-studio:preset';
 
 function loadVolume() {
   try {
@@ -13,12 +15,23 @@ function loadVolume() {
   }
 }
 
+function loadPreset() {
+  try {
+    return normalizePreset(localStorage.getItem(PRESET_KEY));
+  } catch {
+    return normalizePreset(null);
+  }
+}
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
     this.master = null;
     this.bufferCache = new Map();
     this.volumeState = loadVolume();
+    this.presetId = loadPreset();
+    this.fxInput = null;
+    this.fxNodes = null;
   }
 
   get volume() {
@@ -44,6 +57,41 @@ export class AudioEngine {
     return this.volumeState;
   }
 
+  get preset() {
+    return this.presetId;
+  }
+
+  /** Ganti preset bunyi, simpan, lalu terapkan ke rantai efek bila sudah dibangun. */
+  setPreset(id) {
+    this.presetId = normalizePreset(id);
+    try {
+      localStorage.setItem(PRESET_KEY, this.presetId);
+    } catch {
+      // Penyimpanan tidak tersedia; preset tetap berlaku sesi ini.
+    }
+    if (this.fxNodes) this.applyPreset();
+    return this.presetId;
+  }
+
+  /** Terapkan parameter preset aktif ke node efek dengan ramp pendek. */
+  applyPreset() {
+    const preset = presetById(this.presetId);
+    const nodes = this.fxNodes;
+    const now = this.ctx.currentTime;
+    const curve = new Float32Array(256);
+    const amount = 1 + preset.drive * 24;
+    for (let i = 0; i < curve.length; i += 1) {
+      const x = (i / (curve.length - 1)) * 2 - 1;
+      curve[i] = Math.tanh(amount * x) / Math.tanh(amount);
+    }
+    nodes.shaper.curve = curve;
+    nodes.tone.frequency.setTargetAtTime(preset.toneHz, now, 0.03);
+    nodes.chorusDepth.gain.setTargetAtTime(preset.chorus * 0.004, now, 0.03);
+    nodes.delay.delayTime.setTargetAtTime(preset.delayMs / 1000, now, 0.03);
+    nodes.delayMix.gain.setTargetAtTime(preset.delayMix, now, 0.03);
+    nodes.reverbMix.gain.setTargetAtTime(preset.reverbMix, now, 0.03);
+  }
+
   ensure() {
     if (!this.ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -55,9 +103,62 @@ export class AudioEngine {
       this.master = this.ctx.createGain();
       this.master.gain.value = masterGain(this.volumeState);
       this.master.connect(compressor).connect(this.ctx.destination);
+      this.buildFxChain();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
     return this.ctx;
+  }
+
+  /** Rantai efek sebelum master: drive, tone, lalu chorus, delay, dan reverb sebagai kiriman paralel. Volume dan mute tetap pengendali terakhir. */
+  buildFxChain() {
+    const ctx = this.ctx;
+    const fxInput = ctx.createGain();
+    const shaper = ctx.createWaveShaper();
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    fxInput.connect(shaper).connect(tone).connect(this.master);
+
+    const chorusDelay = ctx.createDelay(0.05);
+    chorusDelay.delayTime.value = 0.018;
+    const chorusLfo = ctx.createOscillator();
+    chorusLfo.frequency.value = 0.6;
+    const chorusDepth = ctx.createGain();
+    chorusLfo.connect(chorusDepth).connect(chorusDelay.delayTime);
+    const chorusMix = ctx.createGain();
+    chorusMix.gain.value = 0.5;
+    tone.connect(chorusDelay).connect(chorusMix).connect(this.master);
+    chorusLfo.start();
+
+    const delay = ctx.createDelay(1);
+    const delayFeedback = ctx.createGain();
+    delayFeedback.gain.value = 0.25;
+    const delayMix = ctx.createGain();
+    tone.connect(delay);
+    delay.connect(delayFeedback).connect(delay);
+    delay.connect(delayMix).connect(this.master);
+
+    const reverb = ctx.createConvolver();
+    reverb.buffer = this.impulseBuffer();
+    const reverbMix = ctx.createGain();
+    tone.connect(reverb).connect(reverbMix).connect(this.master);
+
+    this.fxInput = fxInput;
+    this.fxNodes = { shaper, tone, chorusDepth, delay, delayMix, reverbMix };
+    this.applyPreset();
+  }
+
+  /** Impulse stereo 1,8 detik: noise yang meluruh untuk reverb. */
+  impulseBuffer() {
+    const ctx = this.ctx;
+    const length = Math.floor(ctx.sampleRate * 1.8);
+    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let channel = 0; channel < 2; channel += 1) {
+      const data = buffer.getChannelData(channel);
+      for (let i = 0; i < length; i += 1) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.4);
+      }
+    }
+    return buffer;
   }
 
   get now() {
@@ -106,7 +207,7 @@ export class AudioEngine {
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.value = Math.min(6500, freq * 14);
-    source.connect(filter).connect(gain).connect(this.master);
+    source.connect(filter).connect(gain).connect(this.fxInput);
     source.start(when || ctx.currentTime);
     return source;
   }
