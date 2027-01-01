@@ -135,6 +135,20 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
 button[aria-pressed="true"] { border-color: var(--ink); }
 .button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.button-like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 8px 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.button-like:hover { background: var(--raised); }
 
 .controls {
   display: flex; gap: 16px; flex-wrap: wrap; align-items: end; margin: 16px 0;
