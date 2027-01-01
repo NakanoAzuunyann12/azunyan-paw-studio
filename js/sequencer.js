@@ -3,6 +3,37 @@ import { midiToFreq, noteName } from './music-theory.js';
 import { audio } from './audio.js';
 
 export const STEPS = 16;
+export const PATTERN_LENGTHS = [8, 12, 16];
+export const MAX_SWING = 60;
+
+/** Swing dibatasi 0-60 persen; nilai tidak valid menjadi 0. */
+export function clampSwing(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(MAX_SWING, Math.max(0, Math.round(n)));
+}
+
+/** Geser step ganjil (offbeat) sebesar swing persen dari durasi step. */
+export function swingOffset(step, stepDur, swing) {
+  return step % 2 === 1 ? (stepDur * clampSwing(swing)) / 100 : 0;
+}
+
+/** Panjang pattern hanya 8, 12, atau 16 step; nilai lain dibulatkan ke atas. */
+export function clampPatternLength(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return STEPS;
+  if (n <= 8) return 8;
+  if (n <= 12) return 12;
+  return 16;
+}
+
+/** Velocity aksen: beat utama paling keras, offbeat paling lembut. */
+export function stepVelocity(step, accent = true) {
+  if (!accent) return 0.85;
+  if (step % 4 === 0) return 1;
+  if (step % 2 === 0) return 0.85;
+  return 0.7;
+}
 export const SLOT_IDS = ['A', 'B', 'C', 'D'];
 export const MAX_CHAIN_BARS = 16;
 
@@ -125,6 +156,9 @@ export function initSequencer(root, drum = null) {
       if (slotSelect) slotSelect.value = activeSlot;
       if (chainInput) chainInput.value = chain;
       if (saved.bpm) bpmInput.value = saved.bpm;
+      // swing/patternLength/accent dimuat di bawah, setelah deklarasinya.
+      
+      
       status.textContent = 'Pattern tersimpan dimuat kembali';
     }
   } catch { /* localStorage tidak tersedia — abaikan */ }
@@ -144,18 +178,21 @@ export function initSequencer(root, drum = null) {
           activeSlot,
           chain,
           bpm: bpmInput.value,
+        swing,
+        patternLength,
+        accent,
         }));
     } catch { /* abaikan */ }
   }
 
   function render(activeStep = -1) {
     // Nomor step di atas, yang kelipatan empat ditebalkan biar grup beat kebaca.
-    const head = `<div class="seq-row seq-head" aria-hidden="true"><span></span>${pattern[0].map((_, step) =>
+    const head = `<div class="seq-row seq-head" aria-hidden="true"><span></span>${pattern[0].slice(0, patternLength).map((_, step) =>
       `<span class="seq-step-num${step % 4 === 0 ? ' beat' : ''}${step === activeStep ? ' now' : ''}">${step + 1}</span>`).join('')}</div>`;
     grid.innerHTML = head + ROW_NOTES.map((midi, row) => `
       <div class="seq-row">
         <span class="seq-label">${noteName(midi).replace(/\d+$/, '')}</span>
-        ${pattern[row].map((on, step) => `
+        ${pattern[row].slice(0, patternLength).map((on, step) => `
           <button type="button" class="seq-cell${on ? ' on' : ''}${step % 4 === 0 ? ' beat' : ''}${step === activeStep ? ' now' : ''}"
             data-row="${row}" data-step="${step}" aria-pressed="${on}"
             aria-label="Baris ${noteName(midi)}, step ${step + 1}${on ? ', aktif' : ''}"></button>`).join('')}
@@ -174,6 +211,43 @@ export function initSequencer(root, drum = null) {
   });
 
   let playing = false;
+  let swing = 0;
+  let patternLength = STEPS;
+  let accent = true;
+  // Muat swing/panjang/aksen tersimpan (blok load di atas berjalan sebelum deklarasi ini).
+  try {
+    const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    swing = clampSwing(savedSettings.swing);
+    patternLength = clampPatternLength(savedSettings.patternLength);
+    accent = savedSettings.accent !== false;
+  } catch { /* localStorage tidak tersedia — pakai bawaan */ }
+  const swingInput = document.querySelector('#seq-swing');
+  const swingValue = document.querySelector('#seq-swing-value');
+  const lengthSelect = document.querySelector('#seq-length');
+  const accentInput = document.querySelector('#seq-accent');
+  function syncSwingControls() {
+    if (swingInput) swingInput.value = String(swing);
+    if (swingValue) swingValue.textContent = `${swing}%`;
+    if (lengthSelect) lengthSelect.value = String(patternLength);
+    if (accentInput) accentInput.checked = accent;
+  }
+  swingInput?.addEventListener('input', () => {
+    swing = clampSwing(swingInput.value);
+    syncSwingControls();
+    save();
+  });
+  lengthSelect?.addEventListener('change', () => {
+    patternLength = clampPatternLength(lengthSelect.value);
+    if (currentStep >= patternLength) currentStep = -1;
+    syncSwingControls();
+    save();
+    render(currentStep);
+  });
+  accentInput?.addEventListener('change', () => {
+    accent = accentInput.checked;
+    save();
+  });
+  syncSwingControls();
   let timer = null;
   let currentStep = -1;
   let nextTime = 0;
@@ -183,19 +257,21 @@ export function initSequencer(root, drum = null) {
     const ctx = audio.ensure();
     const stepDur = 60 / (Number(bpmInput.value) || 112) / 4; // 16th note
     while (nextTime < ctx.currentTime + 0.12) {
-      const step = scheduledStep % STEPS;
-      const bar = Math.floor(scheduledStep / STEPS);
+      const step = scheduledStep % patternLength;
+      const bar = Math.floor(scheduledStep / patternLength);
       const slot = chainSlotAt(chain, bar);
       const slotPattern = slots[slot];
       scheduledStep += 1;
+      // Swing menggeser step ganjil; gitar dan drum memakai playTime yang sama.
+      const playTime = nextTime + swingOffset(step, stepDur, swing);
       ROW_NOTES.forEach((midi, row) => {
         if (slotPattern[row][step]) {
-          audio.pluck(midiToFreq(midi), { when: nextTime, velocity: step % 4 === 0 ? 0.95 : 0.8 });
+          audio.pluck(midiToFreq(midi), { when: playTime, velocity: stepVelocity(step, accent) });
         }
       });
       // Baris drum ikut tempo dan rantai pattern yang sama.
-      for (const row of drum?.drumsAt(step) ?? []) audio.drum(row, nextTime);
-      const delay = Math.max(0, (nextTime - ctx.currentTime) * 1000);
+      for (const row of drum?.drumsAt(step) ?? []) audio.drum(row, playTime);
+      const delay = Math.max(0, (playTime - ctx.currentTime) * 1000);
       setTimeout(() => {
         if (!playing) return;
         if (step === 0) {
