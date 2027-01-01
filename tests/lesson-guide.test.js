@@ -35,3 +35,17 @@ test('lessonSteps aman untuk pelajaran kosong dan fokus tak dikenal', () => {
   assert.equal(steps.length, 4);
   assert.match(steps[0].body, /alat-alat di studio ini/);
 });
+
+test('petunjuk alat mengarah ke panel atau tab yang tepat untuk tiap fokus', () => {
+  assert.deepEqual(TOOL_BY_FOCUS, {
+    'Teknik dasar': 'gitar playable di panel Gitar',
+    Tuner: 'tuner di tab Tuner',
+    Chord: 'pustaka chord di panel Chord',
+    Ritme: 'metronome di tab Metronome',
+    Skala: 'fretboard di panel Fretboard',
+    Teknik: 'gitar playable di panel Gitar',
+    Teori: 'fretboard di panel Fretboard',
+    Telinga: 'latihan telinga di panel Telinga',
+    Proyek: 'sequencer di tab Sequencer',
+  });
+});
