@@ -1,4 +1,4 @@
-import { TUNING, midiName, midiToFreq } from './music-theory.js';
+import { TUNING, noteName, midiToFreq } from './music-theory.js';
 
 export const FOLLOW_LENGTH = 6;
 const NOTE_INTERVAL_MS = 520;
@@ -19,10 +19,10 @@ export function answerSequence(sequence, position, midi) {
   return { correct, position: nextPosition, complete: nextPosition >= sequence.length };
 }
 
-export function initFollowMe({ audio }) {
-  const startButton = document.getElementById('follow-start');
-  const replayButton = document.getElementById('follow-replay');
-  const status = document.getElementById('follow-status');
+export function initFollowMe(panel, audio) {
+  const startButton = panel?.querySelector('#follow-start');
+  const replayButton = panel?.querySelector('#follow-replay');
+  const status = panel?.querySelector('#follow-status');
   if (!startButton || !replayButton || !status) return;
 
   let sequence = [];
@@ -40,7 +40,7 @@ export function initFollowMe({ audio }) {
       setTimeout(() => {
         if (token !== playbackToken) return;
         audio.pluck(midiToFreq(midi));
-        status.textContent = `Nada ${index + 1} dari ${sequence.length}: ${midiName(midi)}`;
+        status.textContent = `Nada ${index + 1} dari ${sequence.length}: ${noteName(midi)}`;
       }, index * NOTE_INTERVAL_MS);
     });
     setTimeout(() => {
@@ -64,7 +64,7 @@ export function initFollowMe({ audio }) {
     playSequence();
   });
 
-  document.querySelectorAll('.guitar-string').forEach((stringButton) => {
+  panel.querySelectorAll('.guitar-string').forEach((stringButton) => {
     stringButton.addEventListener('click', () => {
       if (!listening) return;
       const result = answerSequence(sequence, position, Number(stringButton.dataset.midi));
