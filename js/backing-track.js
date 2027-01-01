@@ -36,6 +36,15 @@ export function backingPlan(chords, bpm) {
   })));
 }
 
+export function eventDelaySeconds(plan, index) {
+  if (!plan.length) return 0;
+  const current = plan[index % plan.length];
+  const next = plan[(index + 1) % plan.length];
+  const total = plan.at(-1).at + plan.at(-1).duration;
+  if (index % plan.length === plan.length - 1) return total - current.at;
+  return Math.max(0, next.at - current.at);
+}
+
 export function initBackingTrack(panel, audio) {
   if (!panel) return;
   const select = panel.querySelector('#backing-progression');
@@ -73,11 +82,11 @@ export function initBackingTrack(panel, audio) {
     if (!chord) return;
     const frequencies = chordFrequencies(chord);
     if (event.type === 'click') {
-      audio.click(event.accent);
+      audio.click({ accent: event.accent });
     } else if (event.type === 'bass') {
       if (frequencies.length) audio.pluck(frequencies[0]);
     } else {
-      audio.strum(frequencies, event.type === 'strum-down' ? 'down' : 'up');
+      audio.strum(frequencies, { direction: event.type === 'strum-down' ? 'down' : 'up' });
     }
     status.textContent = `Backing track: ${event.chord} \u00b7 ketukan ${event.beat} \u00b7 ${clampBpm(bpmInput.value)} BPM`;
   }
@@ -85,9 +94,10 @@ export function initBackingTrack(panel, audio) {
   function step() {
     if (timer === null || !plan.length) return;
     const event = plan[index % plan.length];
+    const delay = eventDelaySeconds(plan, index);
     index += 1;
     playEvent(event);
-    timer = setTimeout(step, event.duration * 1000);
+    timer = setTimeout(step, delay * 1000);
   }
 
   function start() {
