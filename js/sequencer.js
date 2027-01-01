@@ -94,7 +94,7 @@ export const PRESETS = [
 
 const STORAGE_KEY = 'azunyan-paw-studio:sequencer';
 
-export function initSequencer(root) {
+export function initSequencer(root, drum = null) {
   const grid = root.querySelector('#seq-grid');
   const bpmInput = root.querySelector('#seq-bpm');
   const playBtn = root.querySelector('#seq-play');
@@ -193,6 +193,8 @@ export function initSequencer(root) {
           audio.pluck(midiToFreq(midi), { when: nextTime, velocity: step % 4 === 0 ? 0.95 : 0.8 });
         }
       });
+      // Baris drum ikut tempo dan rantai pattern yang sama.
+      for (const row of drum?.drumsAt(step) ?? []) audio.drum(row, nextTime);
       const delay = Math.max(0, (nextTime - ctx.currentTime) * 1000);
       setTimeout(() => {
         if (!playing) return;
