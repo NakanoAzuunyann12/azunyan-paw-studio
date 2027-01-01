@@ -1,6 +1,6 @@
 // Riff sequencer 16 step. Logika pattern murni + UI grid.
 import { midiToFreq, noteName } from './music-theory.js';
-import { audio } from './audio.js'; import { getChord, chordFrequencies } from './chord-library.js'; import { chordAtBar } from './chord-track.js';
+import { audio } from './audio.js'; import { getChord, chordFrequencies } from './chord-library.js'; import { chordAtBar } from './chord-track.js'; import { buildSequencerShareUrl, sanitizeSequencerState, sequencerStateFromSearch, SEQUENCER_PRESETS } from './sequencer-share.js';
 
 export const STEPS = 16;
 export const PATTERN_LENGTHS = [8, 12, 16];
@@ -251,6 +251,60 @@ export function initSequencer(root, drum = null, chordTrack = null) {
   let timer = null;
   let currentStep = -1;
   let nextTime = 0;
+  // Berbagi pattern lewat URL dan galeri preset.
+  function currentShareState() {
+    slots[activeSlot] = pattern;
+    return {
+      slots: Object.fromEntries(SLOT_IDS.map((id) => [id, serializePattern(slots[id])])),
+      activeSlot,
+      chain: chain || 'A',
+      bpm: Number(bpmInput.value) || 112,
+      swing,
+      patternLength,
+    };
+  }
+  function applyShareState(raw, message) {
+    const clean = sanitizeSequencerState(raw);
+    if (!clean) return false;
+    for (const id of SLOT_IDS) slots[id] = deserializePattern(clean.slots[id]);
+    activeSlot = clean.activeSlot;
+    pattern = slots[activeSlot];
+    chain = clean.chain;
+    swing = clean.swing;
+    patternLength = clean.patternLength;
+    bpmInput.value = String(clean.bpm);
+    if (slotSelect) slotSelect.value = activeSlot;
+    if (chainInput) chainInput.value = chain;
+    syncSwingControls();
+    save();
+    render(currentStep);
+    status.textContent = message;
+    return true;
+  }
+  const gallery = root.querySelector('#seq-preset-gallery');
+  if (gallery) {
+    for (const preset of SEQUENCER_PRESETS) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = '🎵 ' + preset.name;
+      button.addEventListener('click', () => {
+        applyShareState(preset.state, 'Preset galeri “' + preset.name + '” dimuat.');
+      });
+      gallery.append(button);
+    }
+  }
+  root.querySelector('#seq-share')?.addEventListener('click', async () => {
+    const url = buildSequencerShareUrl(location.href, currentShareState());
+    history.replaceState(null, '', url);
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'Tautan pattern disalin. Bagikan tautan itu untuk membuka pattern ini.';
+    } catch {
+      status.textContent = 'Tautan pattern ada di bilah alamat; salin dari sana.';
+    }
+  });
+  const sharedState = sequencerStateFromSearch(location.search);
+  if (sharedState) applyShareState(sharedState, 'Pattern dari tautan bersama dimuat.');
   let scheduledStep = 0;
 
   function scheduler() {
