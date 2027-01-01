@@ -53,6 +53,15 @@
     <section id="panel-gitar" class="panel" role="tabpanel" aria-label="Gitar playable">
       <h2>Gitar Playable</h2>
       <p>Klik atau ketuk senar untuk memetiknya. Di keyboard, pakai tombol <kbd>1</kbd>–<kbd>6</kbd>. Setiap petikan meninggalkan jejak paw kecil</p>
+      <div class="volume-control">
+        <label for="artikulasi-bunyi">Artikulasi</label>
+        <select id="artikulasi-bunyi">
+          <option value="normal">Normal</option>
+          <option value="palm-mute">Palm mute</option>
+          <option value="harmonic">Harmonic</option>
+          <option value="slide">Slide</option>
+        </select>
+      </div>
       <div id="guitar-board" class="guitar-board" aria-label="Enam senar gitar"></div>
       <p id="guitar-now" class="now-playing" aria-live="polite">Siap memetik</p>
       <div class="button-row">
