@@ -184,6 +184,9 @@
       </div>
       <div class="controls">
         <label>Tempo (BPM) <input id="seq-bpm" type="number" min="50" max="220" value="112"></label>
+        <label>Swing <input id="seq-swing" type="range" min="0" max="60" step="1" value="0" aria-label="Swing persen"> <span id="seq-swing-value">0%</span></label>
+        <label>Panjang pattern <select id="seq-length" aria-label="Panjang pattern dalam step"><option value="8">8 step</option><option value="12">12 step</option><option value="16" selected>16 step</option></select></label>
+        <label>Aksen beat <input id="seq-accent" type="checkbox" checked></label>
         <label>Preset <select id="seq-preset"></select></label>
         <label>Slot <select id="seq-slot" aria-label="Slot pattern aktif"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></label>
         <label>Rantai <input id="seq-chain" type="text" maxlength="16" placeholder="AABA" pattern="[A-Da-d]*" autocomplete="off" aria-label="Rantai lagu, contoh AABA, maksimal 16 bar"></label>
