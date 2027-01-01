@@ -19,7 +19,7 @@
       </div>
       <div>
         <dl class="hero-meta">
-          <div><dt>Bagian</dt><dd>8 alat latihan</dd></div>
+          <div><dt>Bagian</dt><dd>9 alat latihan</dd></div>
           <div><dt>Chord</dt><dd>49 diagram</dd></div>
           <div><dt>Versi</dt><dd>0.1</dd></div>
         </dl>
@@ -46,6 +46,7 @@
     <button type="button" role="tab" data-tab="sequencer" aria-selected="false">Sequencer</button>
     <button type="button" role="tab" data-tab="latihan" aria-selected="false">Latihan</button>
     <button type="button" role="tab" data-tab="pelajaran" aria-selected="false">Pelajaran</button>
+    <button type="button" role="tab" data-tab="telinga" aria-selected="false">Telinga</button>
   </nav>
 
   <main id="main">
@@ -200,6 +201,22 @@
       <div class="button-row">
         <button type="button" id="lesson-reset">Atur ulang progress</button>
       </div>
+    </section>
+      <section id="panel-telinga" class="panel" role="tabpanel" aria-label="Ear training" hidden>
+      <h2>Ear Training</h2>
+      <p>Dengarkan soalnya, lalu tebak interval naik atau kualitas chord-nya. Soal boleh diputar ulang sebelum menjawab.</p>
+      <label for="ear-mode">Mode</label>
+      <select id="ear-mode">
+        <option value="interval">Interval</option>
+        <option value="chord">Kualitas chord</option>
+      </select>
+      <div class="button-row">
+        <button type="button" id="ear-play" class="primary">Dengarkan soal</button>
+        <button type="button" id="ear-next">Soal berikutnya</button>
+      </div>
+      <div id="ear-options" class="button-row" aria-label="Pilihan jawaban"></div>
+      <p id="ear-status" aria-live="polite"></p>
+      <p id="ear-score" aria-live="polite"></p>
     </section>
   </main>
 
