@@ -38,6 +38,30 @@ document.addEventListener('pointerdown', () => {
   try { audio.ensure(); } catch { /* browser tanpa WebAudio */ }
 }, { once: true });
 
+// Volume master dan mute global di hero, berlaku untuk semua bunyi studio.
+const volumeInput = document.querySelector('#volume-master');
+const volumeValue = document.querySelector('#volume-value');
+const muteButton = document.querySelector('#volume-mute');
+
+function showVolume() {
+  volumeInput.value = String(audio.volume);
+  volumeValue.textContent = audio.volume + '%';
+  muteButton.setAttribute('aria-pressed', String(audio.muted));
+  muteButton.textContent = audio.muted ? 'Bunyikan' : 'Mute';
+}
+
+volumeInput.addEventListener('input', () => {
+  audio.setVolume(Number(volumeInput.value), false);
+  showVolume();
+});
+
+muteButton.addEventListener('click', () => {
+  audio.setVolume(audio.volume, !audio.muted);
+  showVolume();
+});
+
+showVolume();
+
 initGuitar(panels.get('gitar'));
 initChords(panels.get('chord'));
 initFretboard(panels.get('fretboard'));
