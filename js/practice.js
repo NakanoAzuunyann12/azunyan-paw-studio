@@ -52,10 +52,15 @@ export function normalizePracticeState(saved) {
   const seenIds = new Set();
   const sessions = Array.isArray(saved?.sessions)
     ? saved.sessions.flatMap((session, index) => {
-      const minutes = Math.round(Number(session?.minutes));
+      const rawMinutes = Number(session?.minutes);
       const [year, month, day] = String(session?.date ?? '').split('-').map(Number);
       const validDate = dateKey(new Date(year, month - 1, day)) === session?.date;
-      if (!validDate || !(minutes > 0)) return [];
+      if (!validDate || !Number.isFinite(rawMinutes)) return [];
+      // Batasnya sama dengan input UI dan target harian, maksimal 600 menit.
+      // Nilai raksasa yang finite dijepit ke 600 supaya sesinya tidak hilang,
+      // sedangkan Infinity sudah dibuang di atas karena tidak bisa dijepit.
+      const minutes = Math.min(600, Math.round(rawMinutes));
+      if (!(minutes > 0)) return [];
 
       let id = Number(session.id);
       if (!Number.isFinite(id) || seenIds.has(id)) id = index + 1;
