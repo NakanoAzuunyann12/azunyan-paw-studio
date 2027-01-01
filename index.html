@@ -224,7 +224,16 @@
         <div id="lesson-progress-bar"></div>
       </div>
       <p id="lesson-progress-label" class="now-playing" aria-live="polite"></p>
-      <ol id="lesson-list" class="lesson-list"></ol>
+      <h3>Panduan langkah</h3>
+          <p>Pilih satu pelajaran, lalu ikuti empat langkahnya satu per satu.</p>
+          <label for="lesson-guide-select">Pelajaran</label>
+          <select id="lesson-guide-select"></select>
+          <p id="lesson-guide-step" class="now-playing" aria-live="polite"></p>
+          <div class="button-row">
+            <button type="button" id="lesson-guide-prev">Langkah sebelumnya</button>
+            <button type="button" id="lesson-guide-next">Langkah berikutnya</button>
+          </div>
+          <ol id="lesson-list" class="lesson-list"></ol>
       <div class="button-row">
         <button type="button" id="lesson-reset">Atur ulang progress</button>
       </div>
