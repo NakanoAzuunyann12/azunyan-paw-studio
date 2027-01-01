@@ -3,6 +3,7 @@
 import { strumPlan } from './humanize.js';
 import { normalizePreset, presetById } from './presets.js';
 import { masterGain, normalizeVolume } from './volume.js';
+import { articulationPlan, getArticulation } from './articulation.js';
 
 const VOLUME_KEY = 'azunyan-paw-studio:volume';
 const PRESET_KEY = 'azunyan-paw-studio:preset';
@@ -166,12 +167,12 @@ export class AudioEngine {
   }
 
   /** Buffer senar hasil sintesis Karplus-Strong, di-cache per frekuensi. */
-  stringBuffer(freq) {
-    const key = Math.round(freq * 10);
+  stringBuffer(freq, plan = articulationPlan('normal')) {
+    const key = Math.round(freq * 10) + ':' + plan.decayScale;
     if (this.bufferCache.has(key)) return this.bufferCache.get(key);
     const ctx = this.ensure();
     const sampleRate = ctx.sampleRate;
-    const duration = 2.8;
+    const duration = 2.8 * plan.decayScale;
     const length = Math.floor(sampleRate * duration);
     const buffer = ctx.createBuffer(1, length, sampleRate);
     const data = buffer.getChannelData(0);
@@ -179,7 +180,7 @@ export class AudioEngine {
     const ring = new Float32Array(period);
     for (let i = 0; i < period; i++) ring[i] = Math.random() * 2 - 1;
     // Damping sedikit bergantung frekuensi: nada rendah berdering lebih lama.
-    const damping = freq < 150 ? 0.9965 : freq < 400 ? 0.995 : 0.992;
+    const damping = (freq < 150 ? 0.9965 : freq < 400 ? 0.995 : 0.992) - (1 - plan.decayScale) * 0.02;
     let idx = 0;
     for (let i = 0; i < length; i++) {
       const current = ring[idx];
@@ -197,18 +198,23 @@ export class AudioEngine {
   }
 
   /** Petik satu nada. */
-  pluck(freq, { when = 0, velocity = 0.9 } = {}) {
+  pluck(freq, { when = 0, velocity = 0.9, articulation } = {}) {
+    const plan = articulationPlan(articulation ?? getArticulation());
+    const noteFreq = freq * plan.freqScale;
     const ctx = this.ensure();
     const source = ctx.createBufferSource();
-    source.buffer = this.stringBuffer(freq);
+    source.buffer = this.stringBuffer(noteFreq, plan);
     const gain = ctx.createGain();
-    gain.gain.value = velocity;
+    gain.gain.value = velocity * plan.velocityScale;
     // Sedikit lowpass supaya bunyinya hangat, bukan menusuk.
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = Math.min(6500, freq * 14);
+    filter.frequency.value = Math.min(6500, noteFreq * 14 * plan.toneScale);
     source.connect(filter).connect(gain).connect(this.fxInput);
-    source.start(when || ctx.currentTime);
+    const start = when || ctx.currentTime;
+    source.playbackRate.setValueAtTime(plan.slideFrom, start);
+    if (plan.slideTime > 0) source.playbackRate.exponentialRampToValueAtTime(1, start + plan.slideTime);
+    source.start(start);
     return source;
   }
 

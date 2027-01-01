@@ -1,5 +1,7 @@
 // Titik masuk Azunyan Paw Studio: navigasi tab + inisialisasi semua modul.
 import { initGuitar } from './guitar.js';
+import { initArticulation } from './articulation.js';
+
 import { initFollowMe } from './follow-me.js';
 import { initChords } from './chords.js';
 import { initFretboard } from './fretboard.js';
@@ -84,6 +86,7 @@ presetSelect.addEventListener('change', () => {
 });
 
 initGuitar(panels.get('gitar'));
+initArticulation(panels.get('gitar'));
 initFollowMe(panels.get('gitar'), audio);
 initChords(panels.get('chord'));
 initFretboard(panels.get('fretboard'));
