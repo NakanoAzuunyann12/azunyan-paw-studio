@@ -17,10 +17,15 @@ export const LESSONS = [
 
 const STORAGE_KEY = 'azunyan-paw-studio:lessons';
 
+/** ID lama yang pelajarannya sudah tidak ada tidak ikut menghitung progress. */
+export function normalizeDone(saved) {
+  const knownIds = new Set(LESSONS.map((lesson) => lesson.id));
+  return new Set(Array.isArray(saved) ? saved.filter((id) => knownIds.has(id)) : []);
+}
+
 function loadDone() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    return new Set(Array.isArray(saved) ? saved : []);
+    return normalizeDone(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'));
   } catch {
     return new Set();
   }
