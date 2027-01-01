@@ -4,6 +4,7 @@ import {
   STEPS, ROW_NOTES, PRESETS, createEmptyPattern, toggleStep, patternFromStrings,
   randomPattern, serializePattern, deserializePattern,
   SLOT_IDS, MAX_CHAIN_BARS, normalizeChain, chainSlotAt,
+  PATTERN_LENGTHS, MAX_SWING, clampSwing, swingOffset, clampPatternLength, stepVelocity,
 } from '../js/sequencer.js';
 import {
   dateKey, addDays, minutesOn, totalMinutes, computeStreak, lastNDays,
@@ -44,6 +45,37 @@ test('slot rantai berpindah tiap bar dan berputar', () => {
   assert.equal(chainSlotAt('AB', -1), 'B');
   assert.equal(chainSlotAt('', 3), 'A');
   assert.equal(chainSlotAt(null, 0), 'A');
+});
+
+test('swing dibatasi 0-60 dan hanya menggeser step ganjil', () => {
+  assert.equal(MAX_SWING, 60);
+  assert.equal(clampSwing(-10), 0);
+  assert.equal(clampSwing(45), 45);
+  assert.equal(clampSwing(90), 60);
+  assert.equal(clampSwing('x'), 0);
+  assert.equal(swingOffset(0, 0.5, 60), 0);
+  assert.equal(swingOffset(1, 0.5, 60), 0.3);
+  assert.equal(swingOffset(3, 0.5, 0), 0);
+});
+
+test('panjang pattern hanya 8, 12, atau 16 step', () => {
+  assert.deepEqual(PATTERN_LENGTHS, [8, 12, 16]);
+  assert.equal(clampPatternLength(8), 8);
+  assert.equal(clampPatternLength(12), 12);
+  assert.equal(clampPatternLength(16), 16);
+  assert.equal(clampPatternLength(4), 8);
+  assert.equal(clampPatternLength(10), 12);
+  assert.equal(clampPatternLength(99), 16);
+  assert.equal(clampPatternLength(undefined), 16);
+});
+
+test('aksen beat menaikkan velocity beat utama', () => {
+  assert.equal(stepVelocity(0, true), 1);
+  assert.equal(stepVelocity(4, true), 1);
+  assert.equal(stepVelocity(2, true), 0.85);
+  assert.equal(stepVelocity(1, true), 0.7);
+  assert.equal(stepVelocity(0, false), 0.85);
+  assert.equal(stepVelocity(1, false), 0.85);
 });
 
 test('random pattern dengan rng deterministik', () => {
