@@ -88,6 +88,17 @@
           <button type="button" id="fingering-forgot" disabled>Lupa</button>
           </div>
           <p id="fingering-status" aria-live="polite"></p>
+
+        <h3>Backing track</h3>
+        <p>Progresi berputar terus, tiap chord satu birama: bass di ketukan 1 dan 3, strum turun di ketukan 2, strum naik di ketukan 4.</p>
+        <div class="controls">
+          <label for="backing-progression">Progresi</label>
+          <select id="backing-progression"></select>
+          <label for="backing-bpm">Tempo (BPM)</label>
+          <input id="backing-bpm" type="number" min="40" max="200" step="1" value="96">
+          <button type="button" id="backing-toggle" aria-pressed="false">Mulai backing track</button>
+        </div>
+        <p id="backing-status" class="now-playing" aria-live="polite">Backing track berhenti</p>
     </section>
 
     <section id="panel-fretboard" class="panel" role="tabpanel" aria-label="Fretboard explorer" hidden>
