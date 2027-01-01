@@ -1,6 +1,6 @@
 // Riff sequencer 16 step. Logika pattern murni + UI grid.
 import { midiToFreq, noteName } from './music-theory.js';
-import { audio } from './audio.js';
+import { audio } from './audio.js'; import { getChord, chordFrequencies } from './chord-library.js'; import { chordAtBar } from './chord-track.js';
 
 export const STEPS = 16;
 export const PATTERN_LENGTHS = [8, 12, 16];
@@ -125,7 +125,7 @@ export const PRESETS = [
 
 const STORAGE_KEY = 'azunyan-paw-studio:sequencer';
 
-export function initSequencer(root, drum = null) {
+export function initSequencer(root, drum = null, chordTrack = null) {
   const grid = root.querySelector('#seq-grid');
   const bpmInput = root.querySelector('#seq-bpm');
   const playBtn = root.querySelector('#seq-play');
@@ -270,7 +270,7 @@ export function initSequencer(root, drum = null) {
         }
       });
       // Baris drum ikut tempo dan rantai pattern yang sama.
-      for (const row of drum?.drumsAt(step) ?? []) audio.drum(row, playTime);
+      for (const row of drum?.drumsAt(step) ?? []) audio.drum(row, playTime); const chordName = step === 0 ? chordAtBar(chordTrack?.state, bar) : null; const chord = chordName ? getChord(chordName) : null; if (chord) chordFrequencies(chord).forEach((freq, i) => audio.pluck(freq, { when: playTime + i * 0.014, velocity: 0.32 }));
       const delay = Math.max(0, (playTime - ctx.currentTime) * 1000);
       setTimeout(() => {
         if (!playing) return;
@@ -278,7 +278,7 @@ export function initSequencer(root, drum = null) {
           activeSlot = slot;
           pattern = slots[slot];
           if (slotSelect) slotSelect.value = slot;
-          status.textContent = 'Rantai bar ' + (bar + 1) + ': slot ' + slot + '.';
+          status.textContent = 'Rantai bar ' + (bar + 1) + ': slot ' + slot + '.' + (chordName ? ' Chord ' + chordName + '.' : '');
         }
         render(step);
       }, delay);
