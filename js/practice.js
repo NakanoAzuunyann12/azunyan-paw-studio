@@ -41,45 +41,13 @@ export function lastNDays(sessions, n = 7, today = dateKey()) {
   });
 }
 
-const FOCUS_OPTIONS = ['Chord', 'Skala', 'Ritme', 'Teknik', 'Teori', 'Lagu', 'Bebas'];
-
-/**
- * Saring data latihan tersimpan sebelum dipakai statistik.
- * Data lama atau yang teredit manual tidak boleh membuat total jadi NaN
- * atau log sesi menampilkan fokus di luar pilihan yang ada di UI.
- */
-export function normalizePracticeState(saved) {
-  const seenIds = new Set();
-  const sessions = Array.isArray(saved?.sessions)
-    ? saved.sessions.flatMap((session, index) => {
-      const minutes = Math.round(Number(session?.minutes));
-      const [year, month, day] = String(session?.date ?? '').split('-').map(Number);
-      const validDate = dateKey(new Date(year, month - 1, day)) === session?.date;
-      if (!validDate || !(minutes > 0)) return [];
-
-      let id = Number(session.id);
-      if (!Number.isFinite(id) || seenIds.has(id)) id = index + 1;
-      while (seenIds.has(id)) id += 1;
-      seenIds.add(id);
-
-      return [{
-        id,
-        date: session.date,
-        minutes,
-        focus: FOCUS_OPTIONS.includes(session.focus) ? session.focus : 'Bebas',
-      }];
-    })
-    : [];
-  const target = Math.min(600, Math.max(1, Math.round(Number(saved?.target)) || 20));
-  return { sessions, target };
-}
-
 const STORAGE_KEY = 'azunyan-paw-studio:practice';
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 function loadState() {
   try {
-    return normalizePracticeState(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'));
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    if (saved && Array.isArray(saved.sessions)) return { target: 20, ...saved };
   } catch { /* abaikan */ }
   return { sessions: [], target: 20 };
 }
@@ -185,7 +153,6 @@ export function initPractice(root) {
     elapsedSec = 0;
     renderTimer();
     toggleBtn.textContent = 'Mulai latihan';
-    toggleBtn.setAttribute('aria-pressed', 'false');
   });
   saveBtn.addEventListener('click', () => {
     const minutes = Math.max(1, Math.round(elapsedSec / 60));
@@ -201,7 +168,7 @@ export function initPractice(root) {
     manualMinutes.value = '';
   });
   targetInput.addEventListener('change', () => {
-    state.target = Math.min(600, Math.max(1, Math.round(Number(targetInput.value)) || 20));
+    state.target = Math.max(1, Number(targetInput.value) || 20);
     targetInput.value = state.target;
     persist();
     renderStats();
