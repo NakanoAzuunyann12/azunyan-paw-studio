@@ -5,14 +5,14 @@ import { LESSONS } from './lessons.js';
 // Alat studio yang paling cocok untuk tiap fokus pelajaran.
 export const TOOL_BY_FOCUS = {
   'Teknik dasar': 'gitar playable di panel Gitar',
-  Tuner: 'tuner di panel Gitar',
+  Tuner: 'tuner di tab Tuner',
   Chord: 'pustaka chord di panel Chord',
-  Ritme: 'metronome di panel Gitar',
+  Ritme: 'metronome di tab Metronome',
   Skala: 'fretboard di panel Fretboard',
   Teknik: 'gitar playable di panel Gitar',
   Teori: 'fretboard di panel Fretboard',
-  Telinga: 'gitar playable di panel Gitar',
-  Proyek: 'sequencer di panel Gitar',
+  Telinga: 'latihan telinga di panel Telinga',
+  Proyek: 'sequencer di tab Sequencer',
 };
 
 // Empat langkah berbahasa awam untuk satu pelajaran.
