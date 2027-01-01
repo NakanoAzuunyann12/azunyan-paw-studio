@@ -9,6 +9,7 @@ import { initPractice } from './practice.js';
 import { initLessons } from './lessons.js';
 import { initEarTraining } from './ear-training.js';
 import { initFingeringQuiz } from './fingering-quiz.js';
+import { initBackingTrack } from './backing-track.js';
 import { audio } from './audio.js';
 import { PRESETS } from './presets.js';
 
@@ -89,6 +90,7 @@ initPractice(panels.get('latihan'));
 initLessons(panels.get('pelajaran'));
 initEarTraining(panels.get('telinga'), audio);
 initFingeringQuiz(panels.get('chord'), audio);
+initBackingTrack(panels.get('chord'), audio);
 const initial = location.hash.replace('#', '');
 
 activate(panels.has(initial) ? initial : 'gitar');
