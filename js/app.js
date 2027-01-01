@@ -8,6 +8,7 @@ import { initSequencer } from './sequencer.js';
 import { initPractice } from './practice.js';
 import { initLessons } from './lessons.js';
 import { audio } from './audio.js';
+import { PRESETS } from './presets.js';
 
 const tabs = [...document.querySelectorAll('[role="tab"][data-tab]')];
 const panels = new Map(tabs.map((tab) => [tab.dataset.tab, document.querySelector(`#panel-${tab.dataset.tab}`)]));
@@ -61,6 +62,20 @@ muteButton.addEventListener('click', () => {
 });
 
 showVolume();
+
+// Preset bunyi global di hero, nempel ke gitar dan sequencer yang sama.
+const presetSelect = document.querySelector('#preset-bunyi');
+for (const preset of PRESETS) {
+  const option = document.createElement('option');
+  option.value = preset.id;
+  option.textContent = preset.name;
+  presetSelect.append(option);
+}
+presetSelect.value = audio.preset;
+presetSelect.addEventListener('change', () => {
+  audio.setPreset(presetSelect.value);
+  presetSelect.value = audio.preset;
+});
 
 initGuitar(panels.get('gitar'));
 initChords(panels.get('chord'));
