@@ -17,11 +17,19 @@
         <h1>Latihan gitar, langsung di browser</h1>
         <p class="hero-sub">Petik senarnya, pelajari chord-nya, susun riff, lalu catat latihannya. Buat pemain yang lagi belajar rutin, tanpa install apa pun.</p>
       </div>
-      <dl class="hero-meta">
-        <div><dt>Bagian</dt><dd>8 alat latihan</dd></div>
-        <div><dt>Chord</dt><dd>49 diagram</dd></div>
-        <div><dt>Versi</dt><dd>0.1</dd></div>
-      </dl>
+      <div>
+        <dl class="hero-meta">
+          <div><dt>Bagian</dt><dd>8 alat latihan</dd></div>
+          <div><dt>Chord</dt><dd>49 diagram</dd></div>
+          <div><dt>Versi</dt><dd>0.1</dd></div>
+        </dl>
+        <div class="volume-control">
+          <button type="button" id="volume-mute" aria-pressed="false">Mute</button>
+          <label for="volume-master">Volume</label>
+          <input id="volume-master" type="range" min="0" max="100" step="1" value="85">
+          <output id="volume-value" for="volume-master">85%</output>
+        </div>
+      </div>
     </div>
   </header>
 
