@@ -3,6 +3,21 @@ import { midiToFreq, noteName } from './music-theory.js';
 import { audio } from './audio.js';
 
 export const STEPS = 16;
+export const SLOT_IDS = ['A', 'B', 'C', 'D'];
+export const MAX_CHAIN_BARS = 16;
+
+/** Normalisasi rantai lagu: hanya slot A-D, huruf besar, maks 16 bar. */
+export function normalizeChain(chain) {
+  return String(chain ?? '').toUpperCase().replace(/[^A-D]/g, '').slice(0, MAX_CHAIN_BARS);
+}
+
+/** Slot untuk bar tertentu; rantai berputar, rantai kosong berarti slot A. */
+export function chainSlotAt(chain, bar) {
+  const normalized = normalizeChain(chain);
+  if (!normalized) return 'A';
+  const index = ((Math.trunc(bar) || 0) % normalized.length + normalized.length) % normalized.length;
+  return normalized[index];
+}
 /** Baris nada pentatonik A minor, tinggi ke rendah. */
 export const ROW_NOTES = [76, 74, 72, 69, 67, 64, 62, 57];
 
@@ -84,26 +99,52 @@ export function initSequencer(root) {
   const bpmInput = root.querySelector('#seq-bpm');
   const playBtn = root.querySelector('#seq-play');
   const presetSelect = root.querySelector('#seq-preset');
+  const slotSelect = root.querySelector('#seq-slot');
+  const chainInput = root.querySelector('#seq-chain');
   const status = root.querySelector('#seq-status');
 
   let pattern = createEmptyPattern();
+  let slots = Object.fromEntries(SLOT_IDS.map((id) => [id, id === 'A' ? pattern : createEmptyPattern()]));
+  let activeSlot = 'A';
+  let chain = 'A';
+  if (slotSelect) slotSelect.value = activeSlot;
+  if (chainInput) chainInput.value = chain;
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-    if (saved?.pattern) {
-      pattern = deserializePattern(saved.pattern);
+    if (saved) {
+      if (saved.slots) {
+        for (const id of SLOT_IDS) {
+          if (typeof saved.slots[id] === 'string') slots[id] = deserializePattern(saved.slots[id]);
+        }
+      } else if (saved.pattern) {
+        slots.A = deserializePattern(saved.pattern);
+      }
+      if (SLOT_IDS.includes(saved.activeSlot)) activeSlot = saved.activeSlot;
+      if (typeof saved.chain === 'string') chain = normalizeChain(saved.chain);
+      pattern = slots[activeSlot];
+      if (slotSelect) slotSelect.value = activeSlot;
+      if (chainInput) chainInput.value = chain;
       if (saved.bpm) bpmInput.value = saved.bpm;
       status.textContent = 'Pattern tersimpan dimuat kembali';
     }
   } catch { /* localStorage tidak tersedia — abaikan */ }
   if (!pattern.some((row) => row.some(Boolean))) {
     pattern = patternFromStrings(PRESETS[0].lines);
+    slots[activeSlot] = pattern;
   }
 
   presetSelect.innerHTML = PRESETS.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
 
   function save() {
+    slots[activeSlot] = pattern;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ pattern: serializePattern(pattern), bpm: bpmInput.value }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          pattern: serializePattern(pattern),
+          slots: Object.fromEntries(SLOT_IDS.map((id) => [id, serializePattern(slots[id])])),
+          activeSlot,
+          chain,
+          bpm: bpmInput.value,
+        }));
     } catch { /* abaikan */ }
   }
 
@@ -136,19 +177,33 @@ export function initSequencer(root) {
   let timer = null;
   let currentStep = -1;
   let nextTime = 0;
+  let scheduledStep = 0;
 
   function scheduler() {
     const ctx = audio.ensure();
     const stepDur = 60 / (Number(bpmInput.value) || 112) / 4; // 16th note
     while (nextTime < ctx.currentTime + 0.12) {
-      const step = (currentStep + 1) % STEPS;
+      const step = scheduledStep % STEPS;
+      const bar = Math.floor(scheduledStep / STEPS);
+      const slot = chainSlotAt(chain, bar);
+      const slotPattern = slots[slot];
+      scheduledStep += 1;
       ROW_NOTES.forEach((midi, row) => {
-        if (pattern[row][step]) {
+        if (slotPattern[row][step]) {
           audio.pluck(midiToFreq(midi), { when: nextTime, velocity: step % 4 === 0 ? 0.95 : 0.8 });
         }
       });
       const delay = Math.max(0, (nextTime - ctx.currentTime) * 1000);
-      setTimeout(() => { if (playing) render(step); }, delay);
+      setTimeout(() => {
+        if (!playing) return;
+        if (step === 0) {
+          activeSlot = slot;
+          pattern = slots[slot];
+          if (slotSelect) slotSelect.value = slot;
+          status.textContent = 'Rantai bar ' + (bar + 1) + ': slot ' + slot + '.';
+        }
+        render(step);
+      }, delay);
       currentStep = step;
       nextTime += stepDur;
     }
@@ -157,6 +212,7 @@ export function initSequencer(root) {
   function start() {
     audio.ensure();
     playing = true;
+    scheduledStep = 0;
     currentStep = -1;
     nextTime = audio.now + 0.06;
     timer = setInterval(scheduler, 25);
@@ -173,6 +229,21 @@ export function initSequencer(root) {
     render();
   }
 
+  slotSelect?.addEventListener('change', () => {
+    if (!SLOT_IDS.includes(slotSelect.value)) return;
+    slots[activeSlot] = pattern;
+    activeSlot = slotSelect.value;
+    pattern = slots[activeSlot];
+    save();
+    render(currentStep);
+    status.textContent = 'Slot ' + activeSlot + ' aktif. Pattern slot ini yang diedit.';
+  });
+  chainInput?.addEventListener('input', () => {
+    chain = normalizeChain(chainInput.value);
+    chainInput.value = chain;
+    save();
+    status.textContent = chain ? 'Rantai lagu: ' + chain + ' (' + chain.length + ' bar, berputar).' : 'Rantai kosong: slot A berputar.';
+  });
   playBtn.addEventListener('click', () => (playing ? stop() : start()));
   bpmInput.addEventListener('change', save);
   root.querySelector('#seq-load-preset').addEventListener('click', () => {
