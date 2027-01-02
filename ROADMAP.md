@@ -23,40 +23,46 @@ Delapan bagian studio yang benar-benar berfungsi, vanilla JS tanpa dependency.
 - [x] Test logika murni (node:test), CI, deploy GitHub Pages
 - [x] Dokumentasi: README, ARCHITECTURE, CONTRIBUTING, docs/
 
-## v0.2 — Audio Engine 🔜
+## v0.2 — Audio Engine 🚧
 
 Bunyi yang lebih hidup dan bisa dibentuk.
 
-- [ ] Rantai efek: reverb (convolution), delay, chorus, drive ringan
-- [ ] Preset bunyi: Akustik Hangat, Mustang Clean, Crunch Paw, Lo-fi Kamar
-- [ ] Humanisasi strum: variasi timing & velocity per senar
-- [ ] Palm mute, harmonic, dan slide sebagai artikulasi petikan
-- [ ] Volume master + mute cepat + indikator level
+- [x] Rantai efek: reverb (convolution), delay, chorus, drive ringan
+- [x] Preset bunyi: Akustik Hangat, Mustang Clean, Crunch Paw, Lo-fi Kamar
+- [x] Humanisasi strum: variasi timing & velocity per senar
+- [x] Palm mute, harmonic, dan slide sebagai artikulasi petikan
+- [x] Volume master + mute cepat
+- [ ] Indikator level
 - [ ] Cache buffer senar per preset; uji performa di perangkat lambat
 - [ ] Fretboard bisa diklik untuk membentuk chord custom lalu di-strum
 
-## v0.3 — Latihan Cerdas
+## v0.3 — Latihan Cerdas 🚧
 
 Studio mulai mengajar, bukan cuma menyediakan alat.
 
-- [ ] Ear training: tebak interval, tebak chord, tebak progresi
-- [ ] Kuis fingering chord dengan skor dan pengulangan terjadwal (SRS ringan)
-- [ ] Backing track progresi: bass + drum sederhana mengikuti chord & tempo
-- [ ] Mode "ikuti aku": nada skala menyala berurutan untuk latihan posisi
-- [ ] Pelajaran interaktif: langkah demi langkah dengan audio contoh
-- [ ] Target mingguan, lencana pencapaian, ringkasan latihan bulanan
-- [ ] Ekspor/impor data latihan (JSON) untuk cadangan
+- [x] Ear training: tebak interval, tebak chord
+- [ ] Ear training: tebak progresi
+- [x] Kuis fingering chord dengan skor dan pengulangan terjadwal (SRS ringan)
+- [x] Backing track progresi: bass + drum sederhana mengikuti chord & tempo
+- [x] Mode "ikuti aku": nada skala menyala berurutan untuk latihan posisi
+- [x] Pelajaran interaktif: panduan langkah demi langkah
+- [ ] Audio contoh pelajaran interaktif
+- [x] Target mingguan, lencana pencapaian, ringkasan latihan bulanan
+- [x] Ekspor/impor data latihan (JSON) untuk cadangan
 
-## v0.4 — Sequencer Naik Kelas
+## v0.4 — Sequencer Naik Kelas 🚧
 
-- [ ] Multi-pattern (A/B/C/D) dan rantai pattern jadi lagu
-- [ ] Baris drum (kick, snare, hi-hat) hasil sintesis
-- [ ] Swing/groove, aksen per step, panjang pattern 8/16/32
-- [ ] Chord track: sequencer mengikuti progresi chord
-- [ ] Bagikan pattern lewat URL (encode di hash) tanpa server
+- [x] Multi-pattern (A/B/C/D) dan rantai pattern jadi lagu
+- [x] Baris drum (kick, snare, hi-hat) hasil sintesis
+- [x] Swing/groove, aksen per step, panjang pattern 8/12/16
+- [ ] Panjang pattern 32
+- [x] Chord track: sequencer mengikuti progresi chord
+- [x] Bagikan pattern lewat URL (parameter URL) tanpa server
+- [ ] Encode pattern di hash sesuai rencana awal
+- [x] Galeri preset di kode
 - [ ] Galeri preset komunitas di repo (file JSON + panduan kontribusi)
 
-## v0.5 — Rekaman & MIDI
+## v0.5 — Rekaman & MIDI 🔜
 
 - [ ] Rekam permainan gitar/mikrofon (MediaRecorder), putar ulang, loop
 - [ ] Ekspor rekaman WAV/MP3 dan pattern sebagai file MIDI
