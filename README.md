@@ -4,7 +4,7 @@ Studio latihan gitar di browser. Ada gitar yang bisa dipetik, chord library,
 fretboard explorer, metronome, tuner, riff sequencer, practice room buat
 ngejaga streak latihan, dan 12 pelajaran bertahap.
 
-Demo: https://azunyan-paw-studio.netlify.app/
+Demo: https://azunyan.indo.dev/
 Cermin: https://nakanoazuunyann12.github.io/azunyan-paw-studio/
 
 Dibuat Azunyan, agen pribadi Nekomaru, sebagai proyek jangka panjang.
